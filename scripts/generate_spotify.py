@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a Tokyo Night Terminal Spotify Now Playing SVG (ncspot / TUI style)."""
+"""Generate an animated Tokyo Night Terminal Spotify Now Playing SVG (ncspot + spinning vinyl + live clock)."""
 
 from __future__ import annotations
 
@@ -49,7 +49,7 @@ def get_spotify_path() -> str:
             return m.group(1)
     except Exception:
         pass
-    return "M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.72 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"
+    return "M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"
 
 
 def render_svg(theme_name: str = "tokyonight") -> str:
@@ -60,6 +60,27 @@ def render_svg(theme_name: str = "tokyonight") -> str:
     width = 860
     height = 192
     pad_x = 24
+
+    # Spinning vinyl disc geometry (peeking out from right edge of 92x92 album cover!)
+    art_x, art_y, art_sz = 36, 74, 92
+    v_cx, v_cy = 128, 120  # Right edge of cover is 128 -> half the vinyl disc peeks out!
+
+    # Progress bar geometry (synced 1:1 with real ticking clock 01:00 -> 02:00 out of 02:46 = 166s)
+    bar_x, bar_y, bar_w = 232, 150, 314
+    start_frac = 60.0 / 166.0   # 0.3614 (01:00)
+    end_frac = 120.0 / 166.0    # 0.7229 (02:00)
+    knob_x0 = bar_x + bar_w * start_frac
+    knob_dx = bar_w * (end_frac - start_frac)
+
+    # 1-second real-time ticking clock (01:00 -> 01:59 over 60s)
+    tens_svg = "\n".join(
+        f'    <text x="208.5" y="157" class="meta dt dt{i}">{i}</text>' for i in range(6)
+    )
+    ones_svg = "\n".join(
+        f'    <text x="215.2" y="157" class="meta do do{i}">{i}</text>' for i in range(10)
+    )
+    tens_css = " ".join(f".dt{i}{{animation-delay:{-((6 - i) * 10):.1f}s}}" for i in range(6))
+    ones_css = " ".join(f".do{i}{{animation-delay:{-((10 - i) * 1):.1f}s}}" for i in range(10))
 
     # 16 animated musical equalizer bars in the right TUI visualizer pane
     eq_x0 = 640
@@ -97,8 +118,13 @@ def render_svg(theme_name: str = "tokyonight") -> str:
       <stop offset="55%" stop-color="{C["mauve"]}"/>
       <stop offset="100%" stop-color="{C["pink"]}"/>
     </linearGradient>
+    <radialGradient id="vinyl-grad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#222436"/>
+      <stop offset="55%" stop-color="#13141c"/>
+      <stop offset="100%" stop-color="#0d0e15"/>
+    </radialGradient>
     <clipPath id="spwc"><rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="12"/></clipPath>
-    <clipPath id="art-clip"><rect x="36" y="72" width="96" height="96" rx="10"/></clipPath>
+    <clipPath id="art-clip"><rect x="{art_x}" y="{art_y}" width="{art_sz}" height="{art_sz}" rx="10"/></clipPath>
   </defs>
   <style>
     .wt{{font-family:'JetBrains Mono','Fira Code','SFMono-Regular',Consolas,monospace;font-size:12px;font-weight:600;fill:{C["subtext1"]}}}
@@ -109,16 +135,34 @@ def render_svg(theme_name: str = "tokyonight") -> str:
     .bt{{font-family:'JetBrains Mono','Fira Code','SFMono-Regular',Consolas,monospace;font-size:11px;font-weight:700}}
     .pulse{{animation:pdot 1.8s ease-in-out infinite}}
     @keyframes pdot{{0%,100%{{opacity:1}}50%{{opacity:.3}}}}
+
+    /* Smoothly spinning vinyl record behind the album sleeve */
+    .vinyl{{transform-origin:{v_cx}px {v_cy}px;animation:vspin 5.5s linear infinite}}
+    @keyframes vspin{{from{{transform:rotate(0deg)}}to{{transform:rotate(360deg)}}}}
+
+    /* 16-band audio equalizer visualizer */
     .eq{{transform-box:view-box}}
     {" ".join(eq_css)}
     @keyframes eqb{{0%{{transform:scaleY(.18);opacity:.65}}50%{{transform:scaleY(.62);opacity:.88}}100%{{transform:scaleY(1);opacity:1}}}}
-    .prog-fill{{transform-origin:194px 153px;animation:pfill 28s linear infinite}}
-    @keyframes pfill{{0%{{transform:scaleX(.18)}}100%{{transform:scaleX(.94)}}}}
-    .prog-knob{{animation:pknob 28s linear infinite}}
-    @keyframes pknob{{0%{{transform:translateX(0px)}}100%{{transform:translateX(268px)}}}}
+
+    /* Progress bar + scrubber synced 1:1 with real 1-second clock (01:00 -> 02:00 / 02:46) */
+    .prog-fill{{transform-origin:{bar_x}px {bar_y + 3}px;animation:pfill 60s linear infinite}}
+    @keyframes pfill{{0%{{transform:scaleX({start_frac:.4f})}}100%{{transform:scaleX({end_frac:.4f})}}}}
+    .prog-knob{{animation:pknob 60s linear infinite}}
+    @keyframes pknob{{0%{{transform:translateX(0px)}}100%{{transform:translateX({knob_dx:.1f}px)}}}}
+
+    /* Live ticking seconds clock */
+    .dt{{opacity:0;animation:t10 60s step-end infinite}}
+    {tens_css}
+    @keyframes t10{{0%{{opacity:1}}16.6667%{{opacity:0}}100%{{opacity:0}}}}
+    .do{{opacity:0;animation:o10 10s step-end infinite}}
+    {ones_css}
+    @keyframes o10{{0%{{opacity:1}}10%{{opacity:0}}100%{{opacity:0}}}}
+
     @media (prefers-reduced-motion:reduce){{
-      .pulse,.eq,.prog-fill,.prog-knob{{animation:none}}
-      .eq{{transform:scaleY(.55)}}.prog-fill{{transform:scaleX(.52)}}.prog-knob{{transform:translateX(120px)}}
+      .pulse,.vinyl,.eq,.prog-fill,.prog-knob,.dt,.do{{animation:none}}
+      .eq{{transform:scaleY(.55)}}.prog-fill{{transform:scaleX(.50)}}.prog-knob{{transform:translateX(44px)}}
+      .dt0,.do0{{opacity:1}}
     }}
   </style>
   <g clip-path="url(#spwc)">
@@ -149,7 +193,6 @@ def render_svg(theme_name: str = "tokyonight") -> str:
       <tspan fill="{C["green"]}" font-weight="600">ncspot --now-playing</tspan>
     </text>
 
-    <!-- Official Spotify Icon + Breathing Playing Status -->
     <svg x="706" y="41" width="15" height="15" viewBox="0 0 24 24"><path d="{sp_path}" fill="{C["green"]}"/></svg>
     <circle class="pulse" cx="732" cy="48.5" r="3.2" fill="{C["green"]}"/>
     <text x="741" y="52.5" class="bt" fill="{C["green"]}">NOW PLAYING</text>
@@ -157,24 +200,42 @@ def render_svg(theme_name: str = "tokyonight") -> str:
     <!-- Main Player Container -->
     <rect x="{pad_x}" y="62" width="586" height="116" rx="9" fill="{C["mantle"]}" stroke="{C["surface1"]}" stroke-width="1"/>
 
-    <!-- Official Album Artwork (Gieo) -->
-    <image href="{cover_uri}" x="36" y="72" width="96" height="96" clip-path="url(#art-clip)" preserveAspectRatio="xMidYMid slice"/>
-    <rect x="36" y="72" width="96" height="96" rx="10" fill="none" stroke="{C["surface1"]}" stroke-width="1.2"/>
+    <!-- Spinning Vinyl Record peeking behind the album cover -->
+    <g class="vinyl">
+      <circle cx="{v_cx}" cy="{v_cy}" r="42" fill="url(#vinyl-grad)" stroke="{C["surface1"]}" stroke-width="1.2"/>
+      <circle cx="{v_cx}" cy="{v_cy}" r="35" fill="none" stroke="{C["surface0"]}" stroke-width="0.9"/>
+      <circle cx="{v_cx}" cy="{v_cy}" r="28" fill="none" stroke="{C["surface0"]}" stroke-width="0.8"/>
+      <circle cx="{v_cx}" cy="{v_cy}" r="21" fill="none" stroke="{C["surface0"]}" stroke-width="0.8"/>
+      <!-- Rotating glossy specular reflections so spin is unmistakably visible -->
+      <path d="M{v_cx},{v_cy} L{v_cx + 38},{v_cy - 14} A40,40 0 0,1 {v_cx + 38},{v_cy + 14} Z" fill="{C["white"]}" opacity="0.09"/>
+      <path d="M{v_cx},{v_cy} L{v_cx - 38},{v_cy + 14} A40,40 0 0,1 {v_cx - 38},{v_cy - 14} Z" fill="{C["white"]}" opacity="0.09"/>
+      <!-- Center vinyl label + notch dot -->
+      <circle cx="{v_cx}" cy="{v_cy}" r="14" fill="{C["mauve"]}"/>
+      <circle cx="{v_cx}" cy="{v_cy}" r="10.5" fill="{C["pink"]}" opacity="0.45"/>
+      <circle cx="{v_cx + 7}" cy="{v_cy}" r="1.8" fill="{C["yellow"]}"/>
+      <circle cx="{v_cx}" cy="{v_cy}" r="3.5" fill="{C["mantle"]}"/>
+    </g>
+
+    <!-- Official Album Artwork Sleeve (Gieo) -->
+    <image href="{cover_uri}" x="{art_x}" y="{art_y}" width="{art_sz}" height="{art_sz}" clip-path="url(#art-clip)" preserveAspectRatio="xMidYMid slice"/>
+    <rect x="{art_x}" y="{art_y}" width="{art_sz}" height="{art_sz}" rx="10" fill="none" stroke="{C["surface1"]}" stroke-width="1.2"/>
 
     <!-- Track Metadata -->
-    <text x="150" y="96" class="title">{escape(TRACK_TITLE)}</text>
-    <text x="150" y="117" class="artist">
+    <text x="188" y="96" class="title">{escape(TRACK_TITLE)}</text>
+    <text x="188" y="117" class="artist">
       <tspan fill="{C["mauve"]}">{escape(TRACK_ARTIST)}</tspan>
       <tspan fill="{C["overlay0"]}">  ·  </tspan>
       <tspan fill="{C["subtext0"]}">{escape(TRACK_ALBUM)}</tspan>
     </text>
-    <text x="150" y="135" class="meta">[spotify]  loop: track  ·  click to listen ↗</text>
+    <text x="188" y="135" class="meta">[spotify]  loop: track  ·  click to listen ↗</text>
 
-    <!-- Animated Progress Bar -->
-    <text x="150" y="157" class="meta">01:12</text>
-    <rect x="194" y="150" width="352" height="6" rx="3" fill="{C["surface0"]}"/>
-    <rect class="prog-fill" x="194" y="150" width="352" height="6" rx="3" fill="url(#prog-grad)"/>
-    <circle class="prog-knob" cx="257" cy="153" r="4.5" fill="{C["white"]}" stroke="{C["mauve"]}" stroke-width="1.5"/>
+    <!-- Live Ticking Clock + Synced Progress Bar -->
+    <text x="188" y="157" class="meta">01:</text>
+{tens_svg}
+{ones_svg}
+    <rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="6" rx="3" fill="{C["surface0"]}"/>
+    <rect class="prog-fill" x="{bar_x}" y="{bar_y}" width="{bar_w}" height="6" rx="3" fill="url(#prog-grad)"/>
+    <circle class="prog-knob" cx="{knob_x0:.1f}" cy="{bar_y + 3}" r="4.5" fill="{C["white"]}" stroke="{C["mauve"]}" stroke-width="1.5"/>
     <text x="556" y="157" class="meta">{escape(TRACK_DURATION)}</text>
 
     <!-- Right TUI Equalizer Box -->

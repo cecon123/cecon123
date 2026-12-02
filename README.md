@@ -14,6 +14,14 @@
   <img src="./assets/stats-ascii.svg" alt="cecon123 — GitHub live ASCII stats" width="100%" />
 </div>
 
+<br/>
+
+<div align="center">
+  <a href="https://open.spotify.com/track/2dXH1lY55KCIvvrA6tVG3A?si=113357f9f4164062">
+    <img src="./assets/spotify-now-playing.svg" alt="Now Playing: Em Trang Trí — Ngọt on Spotify" width="100%" />
+  </a>
+</div>
+
 ### `❯ cat ./featured.toml`
 
 | Project | Description | Stack |

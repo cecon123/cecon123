@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate an animated live Terminal TUI / ASCII GitHub Stats SVG (btop-style CSS motion)."""
+"""Generate an animated live Terminal TUI GitHub Stats SVG with crisp square heatmap cells."""
 
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ def load_stats(stats_path: Path = STATS_JSON) -> dict:
 
     cc = raw["contributionsCollection"]
     cal = cc["contributionCalendar"]
-    weeks = cal["weeks"][-48:]
+    weeks = cal["weeks"][-52:]  # Full 52 weeks as crisp 11x11 squares!
 
     all_days = [d for w in cal["weeks"] for d in w["contributionDays"]]
     best_streak = cur_streak = 0
@@ -73,13 +73,13 @@ def compute_rank(total_contribs: int, stars: int, repos: int) -> str:
     return "B+"
 
 
-def render_svg(theme_name: str = "mocha", stats_path: Path = STATS_JSON) -> str:
+def render_svg(theme_name: str = "tokyonight", stats_path: Path = STATS_JSON) -> str:
     C = THEMES[theme_name]
     st = load_stats(stats_path)
     rank = compute_rank(st["total_contribs"], st["stars"], st["repos"])
 
     width = 860
-    height = 406
+    height = 412
     pad_x = 24
     box_y = 70
     box_h = 148
@@ -107,22 +107,18 @@ def render_svg(theme_name: str = "mocha", stats_path: Path = STATS_JSON) -> str:
             f"</text>"
         )
 
-    # Animated ASCII Rank Shield + breathing `● active` indicator
     rx_box = pad_x + 310
-    rank_lines = [
+    for ry, txt, col in [
         (box_y + 29,  "╔═══════╗", C["mauve"]),
         (box_y + 49,  "║ RANK  ║", C["lavender"]),
         (box_y + 69,  f"║  {rank}   ║", C["yellow"]),
         (box_y + 109, "╚═══════╝", C["mauve"]),
-    ]
-    for ry, txt, col in rank_lines:
+    ]:
         left_parts.append(
             f'    <text x="{rx_box}" y="{ry:.1f}" class="tui" fill="{col}" font-weight="700" xml:space="preserve">{escape(txt)}</text>'
         )
-    # Row 3 inside RANK shield: animated pulsing ▓▓▓▓▓ bar
-    ry_bar = box_y + 89
     left_parts.append(
-        f'    <text x="{rx_box}" y="{ry_bar:.1f}" class="tui" xml:space="preserve">'
+        f'    <text x="{rx_box}" y="{box_y + 89:.1f}" class="tui" xml:space="preserve">'
         f'<tspan fill="{C["lavender"]}" font-weight="700">║ </tspan>'
         f'<tspan class="rp rp0" fill="{C["mauve"]}">▓</tspan>'
         f'<tspan class="rp rp1" fill="{C["lavender"]}">▓</tspan>'
@@ -131,14 +127,13 @@ def render_svg(theme_name: str = "mocha", stats_path: Path = STATS_JSON) -> str:
         f'<tspan class="rp rp4" fill="{C["teal"]}">▓</tspan>'
         f'<tspan fill="{C["lavender"]}" font-weight="700"> ║</tspan></text>'
     )
-    # Row 5 below RANK shield: breathing ● active dot
     left_parts.append(
         f'    <text x="{rx_box + 4}" y="{box_y + 129:.1f}" class="tui" xml:space="preserve">'
         f'<tspan class="pulse-dot" fill="{C["green"]}">● </tspan>'
         f'<tspan fill="{C["green"]}" font-weight="700">active</tspan></text>'
     )
 
-    # Right box: Top Languages with staggered boot-fill bars + periodic shimmer sweep!
+    # Top Languages (staggered boot fill, NO scanning shimmer beam!)
     lang_colors = {
         "JavaScript": C["yellow"],
         "Python": C["blue"],
@@ -159,7 +154,6 @@ def render_svg(theme_name: str = "mocha", stats_path: Path = STATS_JSON) -> str:
         ry = box_y + 29 + i * 20.0
         col = lang_colors.get(lname, fallback_cols[i % len(fallback_cols)])
         filled = max(1, min(bar_len, round(pct / 100.0 * bar_len * 2.2)))
-        # Label + background empty track + percentage
         right_parts.append(
             f'    <text x="{right_x + 16}" y="{ry:.1f}" class="tui" xml:space="preserve">'
             f'<tspan fill="{C["text"]}" font-weight="600">{escape(f"{lname[:10]:<10s}")}</tspan></text>'
@@ -167,7 +161,6 @@ def render_svg(theme_name: str = "mocha", stats_path: Path = STATS_JSON) -> str:
         right_parts.append(
             f'    <text x="{bar_x}" y="{ry:.1f}" class="tui" fill="{C["surface1"]}" xml:space="preserve">{"░" * bar_len}</text>'
         )
-        # Animated filled bar growing smoothly from left on load!
         right_parts.append(
             f'    <g class="lbar lb{i}" style="transform-origin:{bar_x}px {ry - 4:.1f}px">'
             f'<text x="{bar_x}" y="{ry:.1f}" class="tui" fill="{col}" xml:space="preserve">{"█" * filled}</text></g>'
@@ -176,63 +169,82 @@ def render_svg(theme_name: str = "mocha", stats_path: Path = STATS_JSON) -> str:
             f'    <text x="{bar_x + 154}" y="{ry:.1f}" class="tui" fill="{C["subtext1"]}" xml:space="preserve">{pct:5.1f}%</text>'
         )
 
-    # Bottom full-width box: Living ASCII Contribution Heatmap (48w) + Telemetry Scanner + Sparkline
+    # Bottom Panel: Pixel-perfect 11x11 SQUARE Contribution Heatmap (52 weeks) + Sparkline!
     hm_y = box_y + box_h + 16
-    hm_h = 152
+    hm_h = 158
     hm_w = width - 2 * pad_x
     weeks = st["weeks"]
 
-    hm_parts = []
-    day_labels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
-    for dow in range(7):
-        ry = hm_y + 27 + dow * 15.0
-        lbl = day_labels[dow] if dow in (1, 3, 5) else "   "
-        cells = []
-        for wi, w in enumerate(weeks):
-            days = w["contributionDays"]
-            cnt = days[dow]["contributionCount"] if dow < len(days) else 0
-            band = (wi // 8) % 6
-            if cnt == 0:
-                cells.append(f'<tspan fill="{C["surface1"]}">· </tspan>')
-            elif cnt <= 2:
-                cells.append(f'<tspan fill="{C["teal"]}">░ </tspan>')
-            elif cnt <= 6:
-                cells.append(f'<tspan class="hw hw{band}" fill="{C["green"]}">▒ </tspan>')
-            elif cnt <= 12:
-                cells.append(f'<tspan class="hw hw{band}" fill="{C["sapphire"]}">▓ </tspan>')
-            else:
-                cells.append(f'<tspan class="hw hw{band}" fill="{C["mauve"]}">█ </tspan>')
-        hm_parts.append(
-            f'    <text x="{pad_x + 16}" y="{ry:.1f}" class="hm" xml:space="preserve">'
-            f'<tspan fill="{C["overlay1"]}">{lbl}  </tspan>{"".join(cells)}</text>'
-        )
+    cell_sz = 11
+    cell_gap = 3
+    step = cell_sz + cell_gap  # 14px -> 52 weeks = 725px
+    grid_x0 = pad_x + 70
+    grid_y0 = hm_y + 22
 
+    hm_parts = []
+    for dow, lbl in ((1, "Mon"), (3, "Wed"), (5, "Fri")):
+        ly = grid_y0 + dow * step + 9.2
+        hm_parts.append(f'    <text x="{pad_x + 18}" y="{ly:.1f}" class="hm-lbl" fill="{C["overlay1"]}">{lbl}</text>')
+
+    for wi, w in enumerate(weeks):
+        days = w["contributionDays"]
+        band = (wi // 9) % 6
+        cx = grid_x0 + wi * step
+        for dow in range(7):
+            cnt = days[dow]["contributionCount"] if dow < len(days) else 0
+            cy = grid_y0 + dow * step
+            if cnt == 0:
+                hm_parts.append(
+                    f'    <rect x="{cx}" y="{cy}" width="{cell_sz}" height="{cell_sz}" rx="2.3" fill="{C["surface0"]}" opacity="0.72"/>'
+                )
+            elif cnt <= 2:
+                hm_parts.append(
+                    f'    <rect x="{cx}" y="{cy}" width="{cell_sz}" height="{cell_sz}" rx="2.3" fill="{C["teal"]}" opacity="0.48"/>'
+                )
+            elif cnt <= 6:
+                hm_parts.append(
+                    f'    <rect class="hw hw{band}" x="{cx}" y="{cy}" width="{cell_sz}" height="{cell_sz}" rx="2.3" fill="{C["green"]}"/>'
+                )
+            elif cnt <= 12:
+                hm_parts.append(
+                    f'    <rect class="hw hw{band}" x="{cx}" y="{cy}" width="{cell_sz}" height="{cell_sz}" rx="2.3" fill="{C["sapphire"]}"/>'
+                )
+            else:
+                hm_parts.append(
+                    f'    <rect class="hw hw{band}" x="{cx}" y="{cy}" width="{cell_sz}" height="{cell_sz}" rx="2.3" fill="{C["mauve"]}"/>'
+                )
+
+    # Weekly velocity sparkline + crisp square legend
     week_totals = [sum(d["contributionCount"] for d in w["contributionDays"]) for w in weeks]
     max_wt = max(week_totals) or 1
     spark = "".join(
         SPARK_CHARS[min(len(SPARK_CHARS) - 1, int(math.sqrt(wt / max_wt) * (len(SPARK_CHARS) - 1)))]
         for wt in week_totals
     )
-    leg_y = hm_y + hm_h - 14
+    leg_y = hm_y + hm_h - 15
     hm_parts.append(
-        f'    <text x="{pad_x + 16}" y="{leg_y:.1f}" class="hm" xml:space="preserve">'
-        f'<tspan fill="{C["overlay1"]}">vel  </tspan>'
-        f'<tspan fill="{C["lavender"]}">{spark}</tspan>'
-        f"</text>"
+        f'    <text x="{pad_x + 18}" y="{leg_y:.1f}" class="hm-lbl" fill="{C["overlay1"]}">vel</text>'
     )
     hm_parts.append(
-        f'    <text x="{pad_x + hm_w - 16}" y="{leg_y:.1f}" text-anchor="end" class="hm" xml:space="preserve">'
-        f'<tspan fill="{C["overlay1"]}">Less </tspan>'
-        f'<tspan fill="{C["surface1"]}">· </tspan>'
-        f'<tspan fill="{C["teal"]}">░ </tspan>'
-        f'<tspan fill="{C["green"]}">▒ </tspan>'
-        f'<tspan fill="{C["sapphire"]}">▓ </tspan>'
-        f'<tspan fill="{C["mauve"]}">█ </tspan>'
-        f'<tspan fill="{C["overlay1"]}">More</tspan>'
-        f"</text>"
+        f'    <text x="{grid_x0}" y="{leg_y:.1f}" class="tui" fill="{C["lavender"]}" xml:space="preserve">{spark}</text>'
     )
 
-    # CLI 10-frame Braille live spinner in top-right of prompt line
+    # Square Legend matching exact 10x10 squares
+    lx0 = pad_x + hm_w - 148
+    hm_parts.append(f'    <text x="{lx0}" y="{leg_y:.1f}" class="hm-lbl" fill="{C["overlay1"]}">Less</text>')
+    legend_levels = [
+        (C["surface0"], "0.72"),
+        (C["teal"],     "0.48"),
+        (C["green"],    "1"),
+        (C["sapphire"], "1"),
+        (C["mauve"],    "1"),
+    ]
+    for li, (lcol, lop) in enumerate(legend_levels):
+        hm_parts.append(
+            f'    <rect x="{lx0 + 34 + li * 14}" y="{leg_y - 9:.1f}" width="10" height="10" rx="2" fill="{lcol}" opacity="{lop}"/>'
+        )
+    hm_parts.append(f'    <text x="{lx0 + 108}" y="{leg_y:.1f}" class="hm-lbl" fill="{C["overlay1"]}">More</text>')
+
     spinner_svg = "\n".join(
         f'    <text x="774" y="53" class="pr sp sp{i}" fill="{C["teal"]}">{ch}</text>'
         for i, ch in enumerate(SPINNER_FRAMES)
@@ -242,68 +254,41 @@ def render_svg(theme_name: str = "mocha", stats_path: Path = STATS_JSON) -> str:
         for i in range(len(SPINNER_FRAMES))
     )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="cecon123 live animated GitHub stats in ASCII terminal UI">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="cecon123 live GitHub stats in ASCII terminal UI">
   <defs>
     <linearGradient id="stbg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="{C["base"]}"/>
       <stop offset="100%" stop-color="{C["base_mid"]}"/>
     </linearGradient>
-    <linearGradient id="scan-grad" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="{C["mauve"]}" stop-opacity="0"/>
-      <stop offset="50%" stop-color="{C["sky"]}" stop-opacity="0.18"/>
-      <stop offset="100%" stop-color="{C["mauve"]}" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="bar-shine" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="{C["white"]}" stop-opacity="0"/>
-      <stop offset="50%" stop-color="{C["white"]}" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="{C["white"]}" stop-opacity="0"/>
-    </linearGradient>
     <clipPath id="stwc"><rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="12"/></clipPath>
-    <clipPath id="hm-clip"><rect x="{pad_x + 52}" y="{hm_y + 10}" width="{hm_w - 68}" height="{hm_h - 18}" rx="4"/></clipPath>
-    <clipPath id="bar-clip"><rect x="{bar_x}" y="{box_y + 14}" width="148" height="124"/></clipPath>
   </defs>
   <style>
     .wt{{font-family:'JetBrains Mono','Fira Code','SFMono-Regular',Consolas,monospace;font-size:12px;font-weight:600;fill:{C["subtext1"]}}}
     .pr{{font-family:'JetBrains Mono','Fira Code','SFMono-Regular',Consolas,monospace;font-size:12px;font-weight:500}}
     .bt{{font-family:'JetBrains Mono','Fira Code','SFMono-Regular',Consolas,monospace;font-size:11.5px;font-weight:700}}
     .tui{{font-family:'JetBrains Mono','Fira Code','Cascadia Code','SFMono-Regular',Consolas,'Liberation Mono',monospace;font-size:12px;font-weight:500}}
-    .hm{{font-family:'JetBrains Mono','Fira Code','Cascadia Code','SFMono-Regular',Consolas,'Liberation Mono',monospace;font-size:12px;font-weight:500}}
+    .hm-lbl{{font-family:'JetBrains Mono','Fira Code','SFMono-Regular',Consolas,monospace;font-size:11px;font-weight:500}}
     .cur{{animation:blink 1.1s steps(1,end) infinite}}
     @keyframes blink{{0%,50%{{opacity:1}}50.01%,100%{{opacity:0}}}}
-
-    /* 1. CLI Braille live spinner */
     .sp{{opacity:0;animation:spin 1.10s step-end infinite}}
     {spinner_delay_css}
     @keyframes spin{{0%{{opacity:1}}10%{{opacity:0}}100%{{opacity:0}}}}
-
-    /* 2. Staggered boot fill + gentle periodic shimmer on Top Languages bars */
     .lbar{{transform:scaleX(0);animation:bar-in .95s cubic-bezier(.22,1,.36,1) forwards}}
     .lb0{{animation-delay:.08s}}.lb1{{animation-delay:.18s}}.lb2{{animation-delay:.28s}}
     .lb3{{animation-delay:.38s}}.lb4{{animation-delay:.48s}}.lb5{{animation-delay:.58s}}
     @keyframes bar-in{{from{{transform:scaleX(0)}}to{{transform:scaleX(1)}}}}
-    .shine-rect{{animation:shine 4.8s ease-in-out infinite}}
-    @keyframes shine{{0%,62%{{transform:translateX(-48px)}}100%{{transform:translateX(196px)}}}}
-
-    /* 3. Living contribution heatmap wave */
-    .hw{{animation:hwave 4.6s ease-in-out infinite}}
+    .hw{{animation:hwave 4.8s ease-in-out infinite}}
     .hw0{{animation-delay:0s}}.hw1{{animation-delay:.55s}}.hw2{{animation-delay:1.10s}}
     .hw3{{animation-delay:1.65s}}.hw4{{animation-delay:2.20s}}.hw5{{animation-delay:2.75s}}
-    @keyframes hwave{{0%,100%{{opacity:1}}50%{{opacity:.62}}}}
-
-    /* 4. RANK shield wave + active heartbeat dot */
+    @keyframes hwave{{0%,100%{{opacity:1}}50%{{opacity:.68}}}}
     .rp{{animation:rpulse 2.2s ease-in-out infinite}}
     .rp0{{animation-delay:0s}}.rp1{{animation-delay:.18s}}.rp2{{animation-delay:.36s}}.rp3{{animation-delay:.54s}}.rp4{{animation-delay:.72s}}
     @keyframes rpulse{{0%,100%{{opacity:1}}50%{{opacity:.45}}}}
     .pulse-dot{{animation:pdot 2.2s ease-in-out infinite}}
     @keyframes pdot{{0%,100%{{opacity:1}}50%{{opacity:.32}}}}
-
-    /* 5. Real-time telemetry scan beam across heatmap and sparkline */
-    .scanner{{animation:scan 5.8s linear infinite}}
-    @keyframes scan{{0%{{transform:translateX(-40px)}}100%{{transform:translateX(760px)}}}}
-
     @media (prefers-reduced-motion:reduce){{
-      .cur,.sp,.lbar,.shine-rect,.hw,.rp,.pulse-dot,.scanner{{animation:none}}
-      .lbar{{transform:scaleX(1)}}.sp0{{opacity:1}}.scanner,.shine-rect{{opacity:0}}
+      .cur,.sp,.lbar,.hw,.rp,.pulse-dot{{animation:none}}
+      .lbar{{transform:scaleX(1)}}.sp0{{opacity:1}}
     }}
   </style>
   <g clip-path="url(#stwc)">
@@ -333,7 +318,6 @@ def render_svg(theme_name: str = "mocha", stats_path: Path = STATS_JSON) -> str:
     </text>
     <rect class="cur" x="486" y="42" width="7.5" height="13" rx="1.2" fill="{C["mauve"]}"/>
 
-    <!-- Live CLI Braille Spinner -->
 {spinner_svg}
     <text x="789" y="53" class="pr" fill="{C["overlay1"]}">live</text>
 
@@ -349,21 +333,15 @@ def render_svg(theme_name: str = "mocha", stats_path: Path = STATS_JSON) -> str:
     <rect x="{right_x + 12}" y="{box_y - 7}" width="108" height="14" fill="{C["base"]}"/>
     <text x="{right_x + 18}" y="{box_y + 4}" class="bt" fill="{C["teal"]}">top-languages</text>
 {chr(10).join(right_parts)}
-    <g clip-path="url(#bar-clip)">
-      <rect class="shine-rect" x="{bar_x}" y="{box_y + 14}" width="36" height="124" fill="url(#bar-shine)"/>
-    </g>
 
-    <!-- Contribution Heatmap Panel -->
+    <!-- Contribution Heatmap Panel (52w crisp squares) -->
     <rect x="{pad_x}" y="{hm_y}" width="{hm_w}" height="{hm_h}" rx="8" fill="{C["mantle"]}" stroke="{C["surface1"]}" stroke-width="1"/>
-    <rect x="{pad_x + 12}" y="{hm_y - 7}" width="318" height="14" fill="{C["base"]}"/>
+    <rect x="{pad_x + 12}" y="{hm_y - 7}" width="320" height="14" fill="{C["base"]}"/>
     <text x="{pad_x + 18}" y="{hm_y + 4}" class="bt">
       <tspan fill="{C["green"]}">contribution-heatmap</tspan>
-      <tspan fill="{C["overlay1"]}" font-weight="400"> ({st["total_contribs"]:,} contribs · 48w)</tspan>
+      <tspan fill="{C["overlay1"]}" font-weight="400"> ({st["total_contribs"]:,} contribs · 52w)</tspan>
     </text>
 {chr(10).join(hm_parts)}
-    <g clip-path="url(#hm-clip)">
-      <rect class="scanner" x="{pad_x + 52}" y="{hm_y + 10}" width="34" height="{hm_h - 18}" fill="url(#scan-grad)"/>
-    </g>
   </g>
   <rect x="0.75" y="0.75" width="{width - 1.5}" height="{height - 1.5}" rx="12" fill="none" stroke="{C["surface0"]}" stroke-width="1.5"/>
 </svg>

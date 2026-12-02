@@ -21,8 +21,8 @@ SPARK_CHARS = "▁▂▃▄▅▆▇█"
 SPINNER_FRAMES = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]
 
 
-def load_stats() -> dict:
-    raw = json.loads(STATS_JSON.read_text(encoding="utf-8"))["data"]["user"]
+def load_stats(stats_path: Path = STATS_JSON) -> dict:
+    raw = json.loads(stats_path.read_text(encoding="utf-8"))["data"]["user"]
     repos = raw["repositories"]["nodes"]
     stars = sum(r["stargazerCount"] for r in repos)
 
@@ -73,9 +73,9 @@ def compute_rank(total_contribs: int, stars: int, repos: int) -> str:
     return "B+"
 
 
-def render_svg(theme_name: str = "mocha") -> str:
+def render_svg(theme_name: str = "mocha", stats_path: Path = STATS_JSON) -> str:
     C = THEMES[theme_name]
-    st = load_stats()
+    st = load_stats(stats_path)
     rank = compute_rank(st["total_contribs"], st["stars"], st["repos"])
 
     width = 860
@@ -372,10 +372,11 @@ def render_svg(theme_name: str = "mocha") -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--theme", default="mocha", choices=list(THEMES.keys()))
+    parser.add_argument("--theme", default="tokyonight", choices=list(THEMES.keys()))
+    parser.add_argument("--input", type=Path, default=STATS_JSON, help="Path to GraphQL stats JSON")
     args = parser.parse_args()
     OUT_SVG.parent.mkdir(parents=True, exist_ok=True)
-    OUT_SVG.write_text(render_svg(args.theme), encoding="utf-8")
+    OUT_SVG.write_text(render_svg(args.theme, args.input), encoding="utf-8")
     print(f"Generated {OUT_SVG.name} ({OUT_SVG.stat().st_size / 1024:.1f} KB, theme={args.theme})")
 
 

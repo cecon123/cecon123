@@ -1,44 +1,47 @@
-<!--
-**cecon123/cecon123** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
-
-Here are some ideas to get you started:
-
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
-
-[![Typing SVG](https://readme-typing-svg.herokuapp.com?color=%23C5B9FF&lines=Hi%2C+I'm+Cé+Con+%F0%9F%91%8B)](https://git.io/typing-svg)
-<img align="right" alt="Coding" width="300" src="https://raw.githubusercontent.com/cecon123/cecon123/refs/heads/main/gura-drum.webp">
-
-## 📬 Contact
-- 💌 Email: [mrcatcat1996@gmail.com](mailto:mrcatcat1996@gmail.com)
-- 💼 LinkedIn: [...](https://youtu.be/dQw4w9WgXcQ?si=V89ZJ-H43JCyHSMH)
-- 💬 Discord: [cecon123](https://discord.com/users/1071086835490639962)
-
-## 🚀 Technologies
 <div align="center">
-  <p><b><i>Programming languages</i></b></p>
-  <img src="https://skillicons.dev/icons?i=cpp,rust,js,ts,java,bash" height="40"/>   
-  <br/>
-  
-  <p><b><i>Frameworks & Databases</i></b></p>
-  <img src="https://skillicons.dev/icons?i=react,nextjs,vite,tailwind,postgres,mongo" height="40"/>   
-  <br/>
-  
-  <p><b><i>IDEs & Tools</i></b></p>
-  <img src="https://skillicons.dev/icons?i=neovim,idea,vscode" height="40"/>   
-  <br/>
+  <img src="./assets/hero-jellyfish.svg" alt="cecon123@fedora — fastfetch 3D jellyfish" width="100%" />
 </div>
 
-## 📊 Stats
-<div align="left">
-  <img height=210 src="https://github-stats-extended.vercel.app/api?username=cecon123&show_icons=true&include_all_commits=true&theme=catppuccin_mocha" />
-  <img width="10" />
-  <img height=210 src="https://github-stats-extended.vercel.app/api/top-langs?username=cecon123&layout=compact&langs_count=4&theme=catppuccin_mocha" />
+<br/>
+
+<div align="center">
+  <img src="./assets/tech-stack.svg" alt="cecon123 — tech stack" width="100%" />
 </div>
+
+<br/>
+
+<div align="center">
+  <img src="./assets/stats-ascii.svg" alt="cecon123 — GitHub live ASCII stats" width="100%" />
+</div>
+
+### `❯ cat ./featured.toml`
+
+| Project | Description | Stack |
+| :--- | :--- | :--- |
+| [**`dearr.app`**](https://github.com/cecon123/dearr.app) | 3D online letter composer with handwriting strokes, envelopes, photos, music & QR sharing | `Web 3D` |
+| [**`agent-auth`**](https://github.com/cecon123/agent-auth) | Fast multi-account switcher & quota viewer for Antigravity and OpenAI Codex | `Rust` |
+| [**`auto-spam`**](https://github.com/cecon123/auto-spam) | Minimalist Discord chat leveling & voice AFK CLI + TUI | `Rust` |
+| [**`nhip`**](https://github.com/cecon123/nhip) | Native desktop music player with YouTube Music streaming, 6-band EQ, AutoMix & word-synced lyrics | `Rust` |
+
+### `❯ cat ./contact.json`
+
+<div align="center">
+  <a href="mailto:mrcatcat1996@gmail.com">
+    <img src="https://img.shields.io/badge/email-mrcatcat1996%40gmail.com-f7768e?style=for-the-badge&labelColor=1a1b26&logo=gmail&logoColor=f7768e" alt="Email" />
+  </a>
+  <a href="https://discord.com/users/1071086835490639962">
+    <img src="https://img.shields.io/badge/discord-cecon123-bb9af7?style=for-the-badge&labelColor=1a1b26&logo=discord&logoColor=bb9af7" alt="Discord" />
+  </a>
+  <a href="https://linktr.ee/cutcut1204">
+    <img src="https://img.shields.io/badge/links-cutcut1204-9ece6a?style=for-the-badge&labelColor=1a1b26&logo=linktree&logoColor=9ece6a" alt="Linktree" />
+  </a>
+  <a href="https://youtu.be/dQw4w9WgXcQ?si=V89ZJ-H43JCyHSMH">
+    <img src="https://img.shields.io/badge/linkedin-classified-7aa2f7?style=for-the-badge&labelColor=1a1b26&logo=linkedin&logoColor=7aa2f7" alt="LinkedIn" />
+  </a>
+</div>
+
+<br/>
+
+<p align="center">
+  <sub><code>cecon123@fedora ~ &gt; echo "thanks for stopping by" &amp;&amp; exit 0</code></sub>
+</p>

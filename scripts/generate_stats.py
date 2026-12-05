@@ -133,7 +133,8 @@ def render_svg(theme_name: str = "tokyonight", stats_path: Path = STATS_JSON) ->
         f'<tspan fill="{C["green"]}" font-weight="700">active</tspan></text>'
     )
 
-    # Top Languages (staggered boot fill, NO scanning shimmer beam!)
+    # Top Languages (staggered boot fill, graduated single-hue ramp in tokyominimal!)
+    minimal_bar_cols = ["#7aa2f7", "#6c92e3", "#5d81cc", "#4f6fb5", "#425e9c", "#364d82"]
     lang_colors = {
         "JavaScript": C["yellow"],
         "Python": C["blue"],
@@ -152,7 +153,7 @@ def render_svg(theme_name: str = "tokyonight", stats_path: Path = STATS_JSON) ->
     right_parts = []
     for i, (lname, pct) in enumerate(st["langs"]):
         ry = box_y + 29 + i * 20.0
-        col = lang_colors.get(lname, fallback_cols[i % len(fallback_cols)])
+        col = minimal_bar_cols[i % len(minimal_bar_cols)] if theme_name == "tokyominimal" else lang_colors.get(lname, fallback_cols[i % len(fallback_cols)])
         filled = max(1, min(bar_len, round(pct / 100.0 * bar_len * 2.2)))
         right_parts.append(
             f'    <text x="{right_x + 16}" y="{ry:.1f}" class="tui" xml:space="preserve">'
@@ -186,6 +187,11 @@ def render_svg(theme_name: str = "tokyonight", stats_path: Path = STATS_JSON) ->
         ly = grid_y0 + dow * step + 9.2
         hm_parts.append(f'    <text x="{pad_x + 18}" y="{ly:.1f}" class="hm-lbl" fill="{C["overlay1"]}">{lbl}</text>')
 
+    if theme_name == "tokyominimal":
+        hm_l0, hm_l1, hm_l2, hm_l3, hm_l4 = ("#24283b", "0.75"), ("#283a5c", "1"), ("#3b5994", "1"), ("#5b84d6", "1"), ("#89c4f4", "1")
+    else:
+        hm_l0, hm_l1, hm_l2, hm_l3, hm_l4 = (C["surface0"], "0.72"), (C["teal"], "0.48"), (C["green"], "1"), (C["sapphire"], "1"), (C["mauve"], "1")
+
     for wi, w in enumerate(weeks):
         days = w["contributionDays"]
         band = (wi // 9) % 6
@@ -195,23 +201,23 @@ def render_svg(theme_name: str = "tokyonight", stats_path: Path = STATS_JSON) ->
             cy = grid_y0 + dow * step
             if cnt == 0:
                 hm_parts.append(
-                    f'    <rect x="{cx}" y="{cy}" width="{cell_sz}" height="{cell_sz}" rx="2.3" fill="{C["surface0"]}" opacity="0.72"/>'
+                    f'    <rect x="{cx}" y="{cy}" width="{cell_sz}" height="{cell_sz}" rx="2.3" fill="{hm_l0[0]}" opacity="{hm_l0[1]}"/>'
                 )
             elif cnt <= 2:
                 hm_parts.append(
-                    f'    <rect x="{cx}" y="{cy}" width="{cell_sz}" height="{cell_sz}" rx="2.3" fill="{C["teal"]}" opacity="0.48"/>'
+                    f'    <rect x="{cx}" y="{cy}" width="{cell_sz}" height="{cell_sz}" rx="2.3" fill="{hm_l1[0]}" opacity="{hm_l1[1]}"/>'
                 )
             elif cnt <= 6:
                 hm_parts.append(
-                    f'    <rect class="hw hw{band}" x="{cx}" y="{cy}" width="{cell_sz}" height="{cell_sz}" rx="2.3" fill="{C["green"]}"/>'
+                    f'    <rect class="hw hw{band}" x="{cx}" y="{cy}" width="{cell_sz}" height="{cell_sz}" rx="2.3" fill="{hm_l2[0]}"/>'
                 )
             elif cnt <= 12:
                 hm_parts.append(
-                    f'    <rect class="hw hw{band}" x="{cx}" y="{cy}" width="{cell_sz}" height="{cell_sz}" rx="2.3" fill="{C["sapphire"]}"/>'
+                    f'    <rect class="hw hw{band}" x="{cx}" y="{cy}" width="{cell_sz}" height="{cell_sz}" rx="2.3" fill="{hm_l3[0]}"/>'
                 )
             else:
                 hm_parts.append(
-                    f'    <rect class="hw hw{band}" x="{cx}" y="{cy}" width="{cell_sz}" height="{cell_sz}" rx="2.3" fill="{C["mauve"]}"/>'
+                    f'    <rect class="hw hw{band}" x="{cx}" y="{cy}" width="{cell_sz}" height="{cell_sz}" rx="2.3" fill="{hm_l4[0]}"/>'
                 )
 
     # Weekly velocity sparkline + crisp square legend
@@ -232,13 +238,7 @@ def render_svg(theme_name: str = "tokyonight", stats_path: Path = STATS_JSON) ->
     # Square Legend matching exact 10x10 squares
     lx0 = pad_x + hm_w - 148
     hm_parts.append(f'    <text x="{lx0}" y="{leg_y:.1f}" class="hm-lbl" fill="{C["overlay1"]}">Less</text>')
-    legend_levels = [
-        (C["surface0"], "0.72"),
-        (C["teal"],     "0.48"),
-        (C["green"],    "1"),
-        (C["sapphire"], "1"),
-        (C["mauve"],    "1"),
-    ]
+    legend_levels = [hm_l0, hm_l1, hm_l2, hm_l3, hm_l4]
     for li, (lcol, lop) in enumerate(legend_levels):
         hm_parts.append(
             f'    <rect x="{lx0 + 34 + li * 14}" y="{leg_y - 9:.1f}" width="10" height="10" rx="2" fill="{lcol}" opacity="{lop}"/>'

@@ -107,7 +107,8 @@ def render_svg(theme_name: str = "mocha") -> str:
                 f'    <rect x="{cx:.1f}" y="{cur_y:.1f}" width="{pw:.1f}" height="{pill_h:.1f}" rx="7" '
                 f'fill="{C["mantle"]}" stroke="{C["surface0"]}" stroke-width="1"/>'
             )
-            body_parts.append(render_icon(icons, key, cx + 10.0, cur_y + (pill_h - icon_sz) / 2.0, icon_sz, C[col_tok]))
+            icon_col = C["lavender"] if theme_name == "tokyominimal" else C[col_tok]
+            body_parts.append(render_icon(icons, key, cx + 10.0, cur_y + (pill_h - icon_sz) / 2.0, icon_sz, icon_col))
             body_parts.append(
                 f'    <text x="{cx + 10.0 + icon_sz + 7.0:.1f}" y="{cur_y + 20.5:.1f}" class="lbl" fill="{C["text"]}">{escape(label)}</text>'
             )

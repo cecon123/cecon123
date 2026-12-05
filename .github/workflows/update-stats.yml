@@ -59,7 +59,7 @@ jobs:
           }' > /tmp/github_stats.json
 
       - name: Regenerate ASCII Stats SVG
-        run: python3 scripts/generate_stats.py --theme tokyonight --input /tmp/github_stats.json
+        run: python3 scripts/generate_stats.py --theme tokyominimal --input /tmp/github_stats.json
 
       - name: Commit & push updated stats if changed
         run: |

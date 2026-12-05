@@ -85,12 +85,20 @@ def render_svg(theme_name: str = "tokyonight") -> str:
     # 16 animated musical equalizer bars in the right TUI visualizer pane
     eq_x0 = 640
     eq_base_y = 152
-    eq_colors = [
-        C["blue"], C["blue"], C["sapphire"], C["sapphire"],
-        C["teal"], C["teal"], C["green"], C["mauve"],
-        C["mauve"], C["pink"], C["pink"], C["red"],
-        C["peach"], C["yellow"], C["sapphire"], C["blue"],
-    ]
+    if theme_name == "tokyominimal":
+        eq_colors = [
+            "#3b5994", "#4668a8", "#5378bf", "#6189d6",
+            "#7098ea", "#7aa2f7", "#89c4f4", "#89c4f4",
+            "#7aa2f7", "#7098ea", "#6189d6", "#5378bf",
+            "#4668a8", "#3b5994", "#4668a8", "#5378bf",
+        ]
+    else:
+        eq_colors = [
+            C["blue"], C["blue"], C["sapphire"], C["sapphire"],
+            C["teal"], C["teal"], C["green"], C["mauve"],
+            C["mauve"], C["pink"], C["pink"], C["red"],
+            C["peach"], C["yellow"], C["sapphire"], C["blue"],
+        ]
     eq_durs = [1.15, 0.92, 1.38, 0.86, 1.24, 1.05, 1.44, 0.96, 1.18, 0.88, 1.32, 1.02, 1.26, 0.94, 1.40, 1.08]
     eq_delays = [0.0, 0.18, 0.42, 0.10, 0.55, 0.25, 0.08, 0.48, 0.22, 0.62, 0.14, 0.36, 0.52, 0.28, 0.05, 0.40]
     eq_heights = [38, 52, 64, 46, 68, 58, 72, 62, 70, 56, 66, 48, 60, 44, 54, 36]

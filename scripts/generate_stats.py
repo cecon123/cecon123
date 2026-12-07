@@ -188,7 +188,7 @@ def render_svg(theme_name: str = "tokyonight", stats_path: Path = STATS_JSON) ->
         hm_parts.append(f'    <text x="{pad_x + 18}" y="{ly:.1f}" class="hm-lbl" fill="{C["overlay1"]}">{lbl}</text>')
 
     if theme_name == "tokyominimal":
-        hm_l0, hm_l1, hm_l2, hm_l3, hm_l4 = ("#24283b", "0.75"), ("#283a5c", "1"), ("#3b5994", "1"), ("#5b84d6", "1"), ("#89c4f4", "1")
+        hm_l0, hm_l1, hm_l2, hm_l3, hm_l4 = ("#191c29", "0.85"), ("#233352", "1"), ("#35528a", "1"), ("#557ed1", "1"), ("#89c4f4", "1")
     else:
         hm_l0, hm_l1, hm_l2, hm_l3, hm_l4 = (C["surface0"], "0.72"), (C["teal"], "0.48"), (C["green"], "1"), (C["sapphire"], "1"), (C["mauve"], "1")
 

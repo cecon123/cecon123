@@ -36,16 +36,16 @@
 
 <div align="center">
   <a href="mailto:mrcatcat1996@gmail.com">
-    <img src="https://img.shields.io/badge/email-mrcatcat1996%40gmail.com-24283b?style=for-the-badge&labelColor=15161f&logo=gmail&logoColor=7aa2f7" alt="Email" />
+    <img src="https://img.shields.io/badge/email-mrcatcat1996%40gmail.com-181b28?style=for-the-badge&labelColor=0c0d13&logo=gmail&logoColor=7aa2f7" alt="Email" />
   </a>
   <a href="https://discord.com/users/1071086835490639962">
-    <img src="https://img.shields.io/badge/discord-cecon123-24283b?style=for-the-badge&labelColor=15161f&logo=discord&logoColor=7aa2f7" alt="Discord" />
+    <img src="https://img.shields.io/badge/discord-cecon123-181b28?style=for-the-badge&labelColor=0c0d13&logo=discord&logoColor=7aa2f7" alt="Discord" />
   </a>
   <a href="https://linktr.ee/cutcut1204">
-    <img src="https://img.shields.io/badge/links-cutcut1204-24283b?style=for-the-badge&labelColor=15161f&logo=linktree&logoColor=7aa2f7" alt="Linktree" />
+    <img src="https://img.shields.io/badge/links-cutcut1204-181b28?style=for-the-badge&labelColor=0c0d13&logo=linktree&logoColor=7aa2f7" alt="Linktree" />
   </a>
   <a href="https://youtu.be/dQw4w9WgXcQ?si=V89ZJ-H43JCyHSMH">
-    <img src="https://img.shields.io/badge/linkedin-classified-24283b?style=for-the-badge&labelColor=15161f&logo=linkedin&logoColor=7aa2f7" alt="LinkedIn" />
+    <img src="https://img.shields.io/badge/linkedin-classified-181b28?style=for-the-badge&labelColor=0c0d13&logo=linkedin&logoColor=7aa2f7" alt="LinkedIn" />
   </a>
 </div>
 

@@ -82,7 +82,7 @@
     <text x="40" y="99.0" class="tui" xml:space="preserve"><tspan fill="#a9b8e8" font-weight="700">[*] </tspan><tspan fill="#a9b1d6">Stars Earned   </tspan><tspan fill="#e6ecff" font-weight="700">     16</tspan></text>
     <text x="40" y="119.0" class="tui" xml:space="preserve"><tspan fill="#73c2be" font-weight="700">[+] </tspan><tspan fill="#a9b1d6">Yearly Contribs</tspan><tspan fill="#e6ecff" font-weight="700">  2,132</tspan></text>
     <text x="40" y="139.0" class="tui" xml:space="preserve"><tspan fill="#6baee8" font-weight="700">[~] </tspan><tspan fill="#a9b1d6">Public Commits </tspan><tspan fill="#e6ecff" font-weight="700">    361</tspan></text>
-    <text x="40" y="159.0" class="tui" xml:space="preserve"><tspan fill="#92a4e0" font-weight="700">[>] </tspan><tspan fill="#a9b1d6">Pull Requests  </tspan><tspan fill="#e6ecff" font-weight="700">      7</tspan></text>
+    <text x="40" y="159.0" class="tui" xml:space="preserve"><tspan fill="#92a4e0" font-weight="700">[>] </tspan><tspan fill="#a9b1d6">Pull Requests  </tspan><tspan fill="#e6ecff" font-weight="700">      8</tspan></text>
     <text x="40" y="179.0" class="tui" xml:space="preserve"><tspan fill="#7aa2f7" font-weight="700">[#] </tspan><tspan fill="#a9b1d6">Repositories   </tspan><tspan fill="#e6ecff" font-weight="700">     40</tspan></text>
     <text x="40" y="199.0" class="tui" xml:space="preserve"><tspan fill="#8da0d4" font-weight="700">[^] </tspan><tspan fill="#a9b1d6">Best Streak    </tspan><tspan fill="#e6ecff" font-weight="700">    26d</tspan></text>
     <text x="334" y="99.0" class="tui" fill="#92a4e0" font-weight="700" xml:space="preserve">╔═══════╗</text>
